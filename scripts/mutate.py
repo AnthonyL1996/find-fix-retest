@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Break the repository on purpose, one way at a time. Every break must be caught."""
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+GATE, REPORT, APP = "tools/scope_gate.py", "tools/report.py", "practice/app.py"
+CHECK, TESTS = ["scripts/check.py"], ["-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"]
+BREAKS = [
+    ("dead link", "README.md", "learn/path.md", "learn/gone.md", CHECK),
+    ("unlisted source", "learn/path.md", "https://owasp.org/projects/crapi", "https://example.org/x", CHECK),
+    ("old sample report", "practice/findings/F-01.yaml", "Check the owner", "Maybe check the owner", CHECK),
+    ("gate ignores the host", GATE, "if (host, port) not in self.targets:", "if False:", TESTS),
+    ("gate ignores the method", GATE, "if method is not None and method not in self.methods:", "if False:", TESTS),
+    ("gate ignores the dates", GATE, "if not self.start <= datetime.datetime.now(datetime.timezone.utc) <= self.end:", "if False:", TESTS),
+    ("gate ignores the stop file", GATE, "if self.stop_file.exists():", "if False:", TESTS),
+    ("open tunnels survive a stop", GATE, "self.scope.still_open()  # a stop also", "pass  # a stop also", TESTS),
+    ("gate has no speed limit", GATE, "if len(self.recent) >= self.per_minute:", "if False:", TESTS),
+    ("gate allows private addresses", GATE, "if not ipaddress.ip_address(address).is_global and", "if False and", TESTS),
+    ("gate forwards the client's Host", GATE, 'headers["Host"] = f"{host}:{port}"', 'headers["Host"] = self.headers["Host"]', TESTS),
+    ("gate logs query strings", GATE, '"port": port, "path": path}', '"port": port, "path": self.path}', TESTS),
+    ("gate starts unsigned", GATE, 'if permission["signed"] is not True:', "if False:", TESTS),
+    ("report accepts any tester", REPORT, 'v.get("by") not in testers', "False", TESTS),
+    ("report accepts out of scope", REPORT, 'if f["where"]["target"] not in job["scope"]["in"]:', "if False:", TESTS),
+    ("report accepts fixed without retest", REPORT, 'if f["status"] == "fixed" and not', "if False and not", TESTS),
+    ("repair F-01 undone", APP, 'if not found or (self.fixed and', "if not found or (False and", TESTS),
+    ("repair F-02 undone", APP, 'if self.fixed and USERS[user][1] != "staff":', "if False:", TESTS),
+    ("repair F-03 undone", APP, "if self.fixed and self.state", "if False and self.state", TESTS),
+    ("repair F-04 undone", APP, "if self.fixed else {", "if False else {", TESTS),
+]
+
+
+def main():
+    missed = 0
+    for name, file, old, new, command in BREAKS:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = pathlib.Path(tmp) / "r"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+            text = (copy / file).read_text()
+            assert text.count(old) == 1, f"{name}: the text to change is there {text.count(old)} times"
+            (copy / file).write_text(text.replace(old, new))
+            caught = subprocess.run([sys.executable, *command], cwd=copy, capture_output=True).returncode == 1
+            missed += not caught
+            print("caught" if caught else "MISSED", name)
+    print(f"{len(BREAKS) - missed} of {len(BREAKS)} breaks caught")
+    return bool(missed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

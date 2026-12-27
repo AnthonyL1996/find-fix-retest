@@ -1,0 +1,24 @@
+id: F-03
+title: No limit on password guessing
+cvss: CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N
+where:
+  target: Ordering portal API
+  place: POST /login
+summary: The login accepts wrong passwords without slowing down, locking or warning anyone.
+impact: Someone can keep guessing the password of a known account. Weak or reused passwords will fall first.
+evidence: 'Ten wrong passwords: [401, 401, 401, 401, 401, 401, 401, 401, 401, 401]'
+replay: python3 practice/replay.py F-03
+fix: Limit attempts per account and per source, alert on repeated failures, and offer a second factor. Avoid a permanent
+  lock, because it lets others lock your customers out.
+references:
+  OWASP A07:2025: https://owasp.org/Top10/2025/0x00_2025-Introduction/
+found_by: Code review, then a hands-on test
+verified:
+  by: Sam Sample (made up)
+  'on': &id001 2026-12-28
+status: fixed
+retest:
+  by: Sam Sample (made up)
+  'on': *id001
+  result: The sixth attempt now answers 429. The simple counter has no time limit yet, which is noted as a next
+    step.

@@ -1,0 +1,26 @@
+id: F-01
+title: Customers can open each other's invoices
+cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N
+where:
+  target: Ordering portal API
+  place: GET /api/invoices/{id}
+summary: The invoice address contains a number. The server returns any invoice to any customer who is logged in,
+  without checking the owner.
+impact: Any customer can read the invoices of all others by counting up. For a real shop this is a leak of personal
+  and business data, and possibly a reportable data breach.
+evidence: 'Anna asks for invoice 2: 200 {"owner": "bram", "total": "112.00", "note": ""}'
+replay: python3 practice/replay.py F-01
+fix: Check the owner on the server for every invoice. Give the same answer for "not yours" and "does not exist".
+  Keep a test with two customers.
+references:
+  OWASP A01:2025: https://owasp.org/Top10/2025/0x00_2025-Introduction/
+  OWASP API1:2023: https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
+found_by: Code review, then a hands-on test
+verified:
+  by: Sam Sample (made up)
+  'on': &id001 2026-12-28
+status: fixed
+retest:
+  by: Sam Sample (made up)
+  'on': *id001
+  result: Invoice 2 now answers 404 for Anna. She can still open her own invoice.

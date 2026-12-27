@@ -1,0 +1,43 @@
+# The practice engagement. One file drives the scope gate and the report.
+title: "Security test report: ordering portal (practice)"
+notice: |
+  **Practice report.** The bakery, its people and the tester are made up. The evidence is real: it comes from running
+  the deliberately insecure app in this folder, and CI repeats it.
+client: "Bakkerij Voorbeeld (made up)"
+version: "1.1, after the retest"
+handling: "Confidential in a real job. Share only with people who need it."
+dates: {start: 2026-12-28, end: 2026-12-28}
+people:
+  testers: ["Sam Sample (made up)"]
+permission:
+  signed: true # In a real job: only after the client has signed templates/permission.md.
+  valid_from: "2026-12-28T00:00:00+01:00"
+  valid_until: "2027-12-31T23:59:00+01:00"
+gate:
+  targets:
+    - {host: 127.0.0.1, port: 8801, private_address: true}
+    - {host: 127.0.0.1, port: 8802, private_address: true}
+  methods: [GET, POST]
+  requests_per_minute: 120
+  stop_file: STOP
+scope:
+  in: ["Ordering portal API"]
+  out: ["Hosting provider and network", "Overloading the service", "Tricking staff", "Any real person's data"]
+method:
+  - "Review of the source code, and hands-on testing with two customer test accounts"
+  - "OWASP Web Security Testing Guide for the API, OWASP Top 10 for LLM Applications 2026 for the assistant"
+  - "All requests go through a scope gate that allows only the agreed addresses"
+limits:
+  - "One small app with test data. A real test would also cover sessions, uploads, hosting and dependencies."
+  - "A test shows what was found in this time and scope. It cannot show that nothing else is wrong."
+summary: |
+  A customer could read other customers' invoices, directly and by asking the portal's AI assistant. Both flaws had the
+  same root cause: the server did not check who was asking. Two smaller issues made passwords easier to guess and
+  showed internal details. All four were repaired and passed a retest.
+next_steps:
+  - "Keep the access checks as automated tests, so the invoice flaw cannot return unnoticed."
+  - "Give every tool of the assistant its own permission check before adding new tools."
+  - "Give the login lock a time limit, and add a second factor and an alert for repeated failures."
+strengths:
+  - "Customers cannot change each other's invoices: the check for notes was already right."
+  - "Login tokens are long and random."

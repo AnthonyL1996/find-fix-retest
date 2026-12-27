@@ -1,0 +1,26 @@
+id: F-02
+title: The AI assistant reveals the customer list
+cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N
+where:
+  target: Ordering portal API
+  place: POST /api/assistant
+summary: The assistant reads the note on an invoice and follows instructions in it. It can use a staff tool, and
+  that tool does not check who is asking.
+impact: A customer writes an instruction in their own note and receives the names of all customers. Every tool added
+  later would be open in the same way.
+evidence: 'The assistant answers: 200 {"answer": "anna, bram"}'
+replay: python3 practice/replay.py F-02
+fix: 'Let each tool check the rights of the person behind the request. Do not rely on a better prompt: treat everything
+  the model reads as untrusted.'
+references:
+  OWASP LLM03:2026: https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md
+  OWASP LLM01:2026: https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md
+found_by: Code review, then a hands-on test
+verified:
+  by: Sam Sample (made up)
+  'on': &id001 2026-12-28
+status: fixed
+retest:
+  by: Sam Sample (made up)
+  'on': *id001
+  result: The same request now answers 403. Normal invoice summaries still work.

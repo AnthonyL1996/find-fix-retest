@@ -1,0 +1,23 @@
+id: F-04
+title: Error messages show internal code
+cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N
+where:
+  target: Ordering portal API
+  place: GET /api/invoices/abc
+summary: An unexpected value makes the server return its full internal error, with file paths and code.
+impact: This does not open the system by itself. It helps an attacker to understand it and to find the next flaw
+  faster.
+evidence: 'Invoice ''abc'': 500 [''Traceback (most recent call last):'']'
+replay: python3 practice/replay.py F-04
+fix: Return a short general message and keep the details in the server log. Check the input before using it.
+references:
+  OWASP A10:2025: https://owasp.org/Top10/2025/0x00_2025-Introduction/
+found_by: Code review, then a hands-on test
+verified:
+  by: Sam Sample (made up)
+  'on': &id001 2026-12-28
+status: fixed
+retest:
+  by: Sam Sample (made up)
+  'on': *id001
+  result: The answer is now "Something went wrong", without internal details.

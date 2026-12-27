@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+*.jsonl
+practice/STOP
+# Client work never belongs here.
+clients/
+*.docx
+*.pdf
+.env*
