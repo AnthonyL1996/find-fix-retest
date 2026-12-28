@@ -1,0 +1,97 @@
+# Example: one job in its own namespace. The worker can reach only the gate. Not tried on a real cluster yet.
+# 1. Build agents/Dockerfile.gate and your own worker image, and push both to your registry.
+# 2. kubectl create namespace job-example
+#    kubectl -n job-example create configmap engagement --from-file=engagement.yaml
+# 3. Replace REGISTRY below, then: kubectl apply -f job.yaml
+# Private targets: remove the matching range under "except", or the gate cannot reach them.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: job-example
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: deny-everything, namespace: job-example}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: worker-to-gate, namespace: job-example}
+spec:
+  podSelector: {matchLabels: {app: worker}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: gate}}}]
+      ports: [{protocol: TCP, port: 8899}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: gate, namespace: job-example}
+spec:
+  podSelector: {matchLabels: {app: gate}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: worker}}}]
+      ports: [{protocol: TCP, port: 8899}]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+    - to:
+        - ipBlock: {cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: gate, namespace: job-example}
+spec:
+  selector: {app: gate}
+  ports: [{port: 8899}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gate, namespace: job-example}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: gate}}
+  template:
+    metadata: {labels: {app: gate}}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 0 # A stop is immediate.
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: gate
+          image: REGISTRY/scope-gate:1
+          ports: [{containerPort: 8899}]
+          readinessProbe: {tcpSocket: {port: 8899}}
+          resources: {limits: {cpu: "1", memory: 256Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts: [{name: engagement, mountPath: /job, readOnly: true}, {name: log, mountPath: /log}]
+      volumes:
+        - {name: engagement, configMap: {name: engagement}}
+        - {name: log, emptyDir: {}} # Copy the log out before you delete the pod, or use a volume that stays.
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: worker, namespace: job-example, labels: {app: worker}}
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  # runtimeClassName: gvisor # A stronger wall, if your cluster has it.
+  securityContext: {runAsNonRoot: true, runAsUser: 10002, seccompProfile: {type: RuntimeDefault}}
+  containers:
+    - name: worker
+      image: REGISTRY/worker:1
+      env: # Kubernetes fills in the address of the gate, so the worker needs no DNS.
+        - {name: http_proxy, value: "http://$(GATE_SERVICE_HOST):8899"}
+        - {name: https_proxy, value: "http://$(GATE_SERVICE_HOST):8899"}
+        - {name: HTTP_PROXY, value: "http://$(GATE_SERVICE_HOST):8899"}
+        - {name: HTTPS_PROXY, value: "http://$(GATE_SERVICE_HOST):8899"}
+      resources: {limits: {cpu: "2", memory: 4Gi}}
+      securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+      volumeMounts: [{name: work, mountPath: /work}, {name: tmp, mountPath: /tmp}]
+  volumes: [{name: work, emptyDir: {}}, {name: tmp, emptyDir: {}}]

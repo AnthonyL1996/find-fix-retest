@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GATE, REPORT, APP = "tools/scope_gate.py", "tools/report.py", "practice/app.py"
+K8S = "agents/k8s/job.yaml"
 CHECK, TESTS = ["scripts/check.py"], ["-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"]
 BREAKS = [
     ("dead link", "README.md", "learn/path.md", "learn/gone.md", CHECK),
@@ -40,6 +41,10 @@ BREAKS = [
     ("report without permission", REPORT, 'if job["permission"]["signed"] is not True:', "if False:", TESTS),
     ("practice app on every network", APP, '(("127.0.0.1", port), handler)', '(("0.0.0.0", port), handler)', TESTS),
     ("login lock never ends", APP, "if time.monotonic() - t < LOCK_SECONDS", "if True", TESTS),
+    ("worker may use DNS or the internet", K8S, "  podSelector: {matchLabels: {app: worker}}", "  podSelector: {matchLabels: {app: other}}", TESTS),
+    ("no default deny", K8S, "policyTypes: [Ingress, Egress]\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: worker", "policyTypes: [Ingress]\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: worker", TESTS),
+    ("worker gets a cluster token", K8S, "  automountServiceAccountToken: false\n  restartPolicy", "  restartPolicy", TESTS),
+    ("gate reaches the cloud metadata address", K8S, "169.254.0.0/16, ", "", TESTS),
     ("two body lengths", GATE, "len(lengths) == 1 and", "", TESTS),
     ("no body limit", GATE, "not 0 <= length <= MAX_BODY", "length < 0", TESTS),
     ("negative body length", GATE, "not 0 <= length <= MAX_BODY", "length > MAX_BODY", TESTS),

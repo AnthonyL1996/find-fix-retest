@@ -32,6 +32,8 @@ Start with a **read-only review** of the configuration. It is safer than attacki
 | **AI services** | Which data goes to the model? Which rights does the agent have? Is there a spending limit? | Bedrock access and logging | Vertex AI access and logging |
 | **Recovery** | Are backups kept apart, and was a restore tried? | | |
 
+For clusters, also use the [Kubernetes list](self-hosted.md).
+
 ## Never without a separate yes
 
 Changing settings, reading customer data, using keys you find, creating resources that cost money, or load tests. If you find a live key, do not use it. Call.

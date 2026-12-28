@@ -28,7 +28,7 @@ flowchart LR
 | **Verifier** | A fresh agent that tries to disprove the finding. Then you |
 | **Memory** | Nothing carries over between clients |
 
-[compose.yml](compose.yml) shows the network layout: the worker has no route out except through the gate. It is an example. Only its syntax was checked, so try the test below on your own machine first.
+[compose.yml](compose.yml) shows the network layout: the worker has no route out except through the gate. It is an example. Only its syntax was checked, so try the test below on your own machine first. For Proxmox and Kubernetes, see [your own lab](self-hosted.md).
 
 ## Prove it before each job
 

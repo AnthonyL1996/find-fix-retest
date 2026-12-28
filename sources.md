@@ -17,6 +17,9 @@ Opened or searched on 2026-12-28. "Summary" means that we read an extract, not t
 | [VLAIO: support in 2026](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid) | Subsidy through selected providers | Extract; the page did not open |
 | [VLAIO: kmo-portefeuille](https://www.vlaio.be/nl/nieuws/budget-kmo-portefeuille-is-uitgeput) | End of the scheme | Extract |
 | [Sectricity: subsidies](https://sectricity.com/blog/pentest-subsidies-belgium/) | Rate and amounts; a provider, updated in October 2026 | Summary of the page |
+| [Proxmox: containers](https://pve.proxmox.com/wiki/Linux_Container), [guide, version 8](https://pve.proxmox.com/pve-docs-8/pve-admin-guide.html), [current guide](https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf) | VMs or containers, Docker in a VM, second factor | Extracts |
+| [Kubernetes: network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/), [checklist](https://kubernetes.io/docs/concepts/security/security-checklist/), [application checklist](https://kubernetes.io/docs/concepts/security/application-security-checklist/), [secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/) | Lab and review | Extracts |
+| [OWASP Kubernetes Top 10](https://kubernetes-top10.owasp.org/) | Review | Extract |
 | [AWS: penetration testing](https://aws.amazon.com/security/penetration-testing/) | What AWS allows | Extract |
 | [AWS: access for third parties](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html), [SecurityAudit](https://docs.aws.amazon.com/IAM/latest/UserGuide/temporary-delegation-policy-evaluation-guidelines.html) | Safe read-only access | Extracts |
 | [Google Cloud: security FAQ](https://support.google.com/cloud/answer/6262505?hl=en) | What Google allows | Extract; an old page |
