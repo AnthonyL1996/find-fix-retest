@@ -8,6 +8,7 @@
 |---|---|---|---|
 | Client, daily contact | […] | […] | […] |
 | Client, emergency | […] | […] | Always during the test |
+| Client, second emergency contact | […] | […] | When the first does not answer |
 | Tester | […] | […] | Always during the test |
 
 ## Before the start
@@ -32,6 +33,8 @@
 - real personal data, or data of another company, appears
 - there are signs of a real attacker or of illegal content
 - it is unclear whether something is in scope
+
+If nobody answers, the test stays stopped until someone does.
 
 ## Changes
 

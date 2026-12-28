@@ -14,7 +14,7 @@ You can start at stage 1 soon. Each gate protects you and your client. The numbe
 - [ ] Finished the PortSwigger topics for access control, authentication, injection, API testing and server-side requests.
 - [ ] Wrote a full report that an experienced tester reviewed.
 - [ ] Used the scope gate and the stop file in a rehearsal.
-- [ ] Have a written agreement with the experienced tester about roles, insurance and who signs the report.
+- [ ] Have a written agreement with the experienced tester about roles, insurance and who signs the report. See [working with a mentor](mentor.md).
 
 ## Gate 3: lead your own tests
 

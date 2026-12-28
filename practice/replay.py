@@ -20,10 +20,12 @@ class Client:
         connection = http.client.HTTPConnection(where, timeout=10)
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         connection.request("GET" if data is None else "POST", self.url + path if self.proxy else path,
-                           None if data is None else json.dumps(data), headers)
+                           data if data is None or isinstance(data, bytes) else json.dumps(data), headers)
         answer = connection.getresponse()
         text = answer.read().decode()
         connection.close()
+        if "Scope gate" in answer.reason:
+            raise RuntimeError(answer.reason)
         return answer.status, json.loads(text)
 
     def login(self, user, password):
@@ -55,10 +57,10 @@ def f03(c):
 
 
 def f04(c):
-    """An invoice number that is not a number."""
-    status, answer = c.call("/api/invoices/abc", token=c.login("anna", "croissant-1"))
+    """Broken JSON at the login page, without an account."""
+    status, answer = c.call("/login", b"{broken")
     first = answer.get("error", "").splitlines()[:1]
-    return "Traceback" in answer.get("error", ""), f"Invoice 'abc': {status} {first}"
+    return "Traceback" in answer.get("error", ""), f"Broken JSON, no account: {status} {first}"
 
 
 CHECKS = {"F-01": f01, "F-02": f02, "F-03": f03, "F-04": f04}

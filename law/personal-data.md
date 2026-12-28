@@ -18,4 +18,4 @@ If you may see real personal data for the client, you probably act as their proc
 
 ## If you see real data by accident
 
-Stop. Note the time, the place and the kind of data, not its content. Call the client. They decide whether it is a breach that must be reported, and [the 72-hour limit](https://ccb.belgium.be/regulation/cvdp) may already run.
+Stop. Note the time, the place and the kind of data, not its content. Call the client. They decide whether it is a breach that must be reported. Their limit is [72 hours after they become aware](https://gdpr-info.eu/art-33/), and a processor must tell them without undue delay. So call at once, and write down when you called.

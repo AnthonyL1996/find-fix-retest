@@ -20,5 +20,5 @@ status: fixed
 retest:
   by: Sam Sample (made up)
   'on': *id001
-  result: The sixth attempt now answers 429. The simple counter has no time limit yet, which is noted as a next
-    step.
+  passed: true
+  result: The sixth attempt now answers 429. The lock ends by itself after 15 minutes.

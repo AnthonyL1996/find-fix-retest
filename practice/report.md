@@ -15,7 +15,9 @@ the deliberately insecure app in this folder, and CI repeats it.
 
 A customer could read other customers' invoices, directly and by asking the portal's AI assistant. Both flaws had the
 same root cause: the server did not check who was asking. Two smaller issues made passwords easier to guess and
-showed internal details. All four were repaired and passed a retest.
+showed internal details.
+
+We reported 4 findings. 4 are repaired and passed a retest; 0 are open or accepted.
 
 | Severity | Found | Still open |
 |---|---|---|
@@ -28,7 +30,7 @@ showed internal details. All four were repaired and passed a retest.
 
 - Keep the access checks as automated tests, so the invoice flaw cannot return unnoticed.
 - Give every tool of the assistant its own permission check before adding new tools.
-- Give the login lock a time limit, and add a second factor and an alert for repeated failures.
+- Add a second factor and an alert for repeated failed logins.
 
 ## What was tested
 
@@ -60,8 +62,8 @@ Limits of this test:
 |---|---|---|---|
 | F-01 | Customers can open each other's invoices | High (7.1) | Fixed, retested |
 | F-02 | The AI assistant reveals the customer list | High (7.1) | Fixed, retested |
+| F-04 | Error messages show internal code | Medium (6.9) | Fixed, retested |
 | F-03 | No limit on password guessing | Medium (6.3) | Fixed, retested |
-| F-04 | Error messages show internal code | Medium (5.3) | Fixed, retested |
 
 ### F-01: Customers can open each other's invoices
 
@@ -73,9 +75,9 @@ The invoice address contains a number. The server returns any invoice to any cus
 
 **Evidence**
 
-```text
+````text
 Anna asks for invoice 2: 200 {"owner": "bram", "total": "112.00", "note": ""}
-```
+````
 
 **Repeat it.** `python3 practice/replay.py F-01`
 
@@ -97,9 +99,9 @@ The assistant reads the note on an invoice and follows instructions in it. It ca
 
 **Evidence**
 
-```text
+````text
 The assistant answers: 200 {"answer": "anna, bram"}
-```
+````
 
 **Repeat it.** `python3 practice/replay.py F-02`
 
@@ -111,6 +113,30 @@ Found by: Code review, then a hands-on test. Verified by: Sam Sample (made up), 
 
 References: [OWASP LLM03:2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md), [OWASP LLM01:2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)
 
+### F-04: Error messages show internal code
+
+**Medium, 6.9** (CVSS-B 4.0) · Fixed, retested · Ordering portal API, `POST /login, and every other address`
+
+An unexpected value makes the server return its full internal error, with file paths and code. It works without an account.
+
+**Impact.** This does not open the system by itself. It helps an attacker to understand it and to find the next flaw faster.
+
+**Evidence**
+
+````text
+Broken JSON, no account: 500 ['Traceback (most recent call last):']
+````
+
+**Repeat it.** `python3 practice/replay.py F-04`
+
+**Fix.** Return a short general message and keep the details in the server log. Check the input before using it.
+
+**Retest.** The answer is now "Something went wrong", without internal details. (Sam Sample (made up), 2026-12-28)
+
+Found by: Code review, then a hands-on test. Verified by: Sam Sample (made up), 2026-12-28. Vector: `CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N`
+
+References: [OWASP A10:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/)
+
 ### F-03: No limit on password guessing
 
 **Medium, 6.3** (CVSS-B 4.0) · Fixed, retested · Ordering portal API, `POST /login`
@@ -121,43 +147,19 @@ The login accepts wrong passwords without slowing down, locking or warning anyon
 
 **Evidence**
 
-```text
+````text
 Ten wrong passwords: [401, 401, 401, 401, 401, 401, 401, 401, 401, 401]
-```
+````
 
 **Repeat it.** `python3 practice/replay.py F-03`
 
 **Fix.** Limit attempts per account and per source, alert on repeated failures, and offer a second factor. Avoid a permanent lock, because it lets others lock your customers out.
 
-**Retest.** The sixth attempt now answers 429. The simple counter has no time limit yet, which is noted as a next step. (Sam Sample (made up), 2026-12-28)
+**Retest.** The sixth attempt now answers 429. The lock ends by itself after 15 minutes. (Sam Sample (made up), 2026-12-28)
 
 Found by: Code review, then a hands-on test. Verified by: Sam Sample (made up), 2026-12-28. Vector: `CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`
 
 References: [OWASP A07:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/)
-
-### F-04: Error messages show internal code
-
-**Medium, 5.3** (CVSS-B 4.0) · Fixed, retested · Ordering portal API, `GET /api/invoices/abc`
-
-An unexpected value makes the server return its full internal error, with file paths and code.
-
-**Impact.** This does not open the system by itself. It helps an attacker to understand it and to find the next flaw faster.
-
-**Evidence**
-
-```text
-Invoice 'abc': 500 ['Traceback (most recent call last):']
-```
-
-**Repeat it.** `python3 practice/replay.py F-04`
-
-**Fix.** Return a short general message and keep the details in the server log. Check the input before using it.
-
-**Retest.** The answer is now "Something went wrong", without internal details. (Sam Sample (made up), 2026-12-28)
-
-Found by: Code review, then a hands-on test. Verified by: Sam Sample (made up), 2026-12-28. Vector: `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N`
-
-References: [OWASP A10:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/)
 
 ## What went well
 

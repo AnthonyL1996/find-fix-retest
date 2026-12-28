@@ -11,7 +11,8 @@ According to [Anthropic's help page](https://support.claude.com/en/articles/1460
 - Reviewing code, patching known issues and sorting alerts work with the ordinary models.
 - Proving exploits and running authorised penetration tests can be blocked by default.
 - The Cyber Verification Program can lift some blocks. **Individuals can apply for Defense Access only.**
-- **Red Team Access**, which covers authorised penetration tests, is for organisations. A small firm needs, among other things, a registration of at least a year, two testers with offensive certificates, and a recent statement of work, report or client reference.
+- **Red Team Access**, which covers authorised penetration tests, is for organisations. A small firm needs, among other things, a registration of at least a year, two testers with offensive certificates, and a recent statement of work, report or client reference. An accreditation such as CREST, or a recent CVE credit, is another route.
+- Everyone in the program must accept that data is retained. Tell your client.
 - Work for clients needs a separate approval for external use.
 
 ## What this means for each service

@@ -10,10 +10,11 @@ import http.server
 import json
 import re
 import secrets
+import time
 import traceback
 
 USERS = {"anna": ("croissant-1", "customer"), "bram": ("rye-bread-2", "customer"), "staff": ("oven-door-3", "staff")}
-MAX_FAILURES = 5
+MAX_FAILURES, LOCK_SECONDS = 5, 15 * 60
 
 
 def fresh():
@@ -85,11 +86,13 @@ class App(http.server.BaseHTTPRequestHandler):
 
     def login(self):
         name, password = str(self.data.get("user")), self.data.get("password")
-        # F-03. FIXED: a limit per account. A real product also needs a time limit, an alert and a second factor.
-        if self.fixed and self.state["failures"].get(name, 0) >= MAX_FAILURES:
+        # F-03. FIXED: a limit per account that ends by itself, so nobody can lock a customer out for good.
+        # A real product also needs a limit per source, an alert and a second factor.
+        recent = [t for t in self.state["failures"].get(name, []) if time.monotonic() - t < LOCK_SECONDS]
+        if self.fixed and len(recent) >= MAX_FAILURES:
             raise Denied(429, "Too many attempts")
         if name not in USERS or USERS[name][0] != password:
-            self.state["failures"][name] = self.state["failures"].get(name, 0) + 1
+            self.state["failures"][name] = [*recent, time.monotonic()]
             raise Denied(401, "Wrong name or password")
         self.state["failures"].pop(name, None)
         token = secrets.token_urlsafe(16)

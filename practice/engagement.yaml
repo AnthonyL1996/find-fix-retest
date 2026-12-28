@@ -6,7 +6,7 @@ notice: |
 client: "Bakkerij Voorbeeld (made up)"
 version: "1.1, after the retest"
 handling: "Confidential in a real job. Share only with people who need it."
-dates: {start: 2026-12-28, end: 2026-12-28}
+dates: {start: 2026-12-28, end: 2026-12-28, report: 2026-12-28}
 people:
   testers: ["Sam Sample (made up)"]
 permission:
@@ -33,11 +33,11 @@ limits:
 summary: |
   A customer could read other customers' invoices, directly and by asking the portal's AI assistant. Both flaws had the
   same root cause: the server did not check who was asking. Two smaller issues made passwords easier to guess and
-  showed internal details. All four were repaired and passed a retest.
+  showed internal details.
 next_steps:
   - "Keep the access checks as automated tests, so the invoice flaw cannot return unnoticed."
   - "Give every tool of the assistant its own permission check before adding new tools."
-  - "Give the login lock a time limit, and add a second factor and an alert for repeated failures."
+  - "Add a second factor and an alert for repeated failed logins."
 strengths:
   - "Customers cannot change each other's invoices: the check for notes was already right."
   - "Login tokens are long and random."

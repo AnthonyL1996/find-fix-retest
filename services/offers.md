@@ -14,7 +14,7 @@ Start with the first. It uses what you can do today and brings the clients for t
 
 **For:** companies whose customers ask for a test report. Belgian organisations under NIS2 [pass requirements on to their suppliers](https://chambers.com/practice-guides/guides/cybersecurity-2026/belgium/trends-and-developments).
 **You do:** test the running system from outside and with test accounts, within the signed scope.
-**They get:** a report, urgent findings the same day, one retest and a retest letter.
+**They get:** a report, a call within the hour for urgent findings, one retest and a retest letter.
 **You need:** [gate 2](../learn/gates.md), and a senior tester who shares responsibility for the result.
 
 ## 3. Your own tests, including AI agents
@@ -31,4 +31,4 @@ Start with the first. It uses what you can do today and brings the clients for t
 
 ## Subsidy in Flanders
 
-VLAIO pays half of a cybersecurity improvement track for SMEs, but the client must use [a provider that VLAIO selected](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid). Working as a subcontractor of one could be a way in: ask them. We checked the 2026 rules only.
+VLAIO pays part of a cybersecurity improvement track for SMEs. We found different rates, so check the current one. The client must use [a provider that VLAIO selected](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid). Working as a subcontractor of one could be a way in: ask them. We checked the 2026 rules only.

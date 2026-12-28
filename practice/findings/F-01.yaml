@@ -23,4 +23,5 @@ status: fixed
 retest:
   by: Sam Sample (made up)
   'on': *id001
+  passed: true
   result: Invoice 2 now answers 404 for Anna. She can still open her own invoice.

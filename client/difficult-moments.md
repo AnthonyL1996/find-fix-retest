@@ -3,9 +3,10 @@
 | Moment | Do this | Say something like |
 |---|---|---|
 | Something goes down | Stop. Call. Keep your log. Help to find the cause | "I stopped at 14:05. This is what I sent just before. I am staying on the line." |
-| You find a critical flaw | Call within the hour, send the [urgent finding](../templates/urgent-finding.md) | "This cannot wait for the report. Here is a quick measure for today." |
+| Nobody answers | Stay stopped. Call the second contact, then send a message without details. Try again every 30 minutes | "Please call me about the test. All test traffic is stopped." |
+| You find a critical flaw | Confirm it, call within the hour, send the [urgent finding](../templates/urgent-finding.md) | "This cannot wait for the report. Here is a quick measure for today." |
 | You see real personal data | Stop, copy nothing more, note what you saw, call | "I reached real customer data. I stopped. You may need to judge whether to report this." |
-| Signs of a real attacker | Stop and touch nothing. Call. Suggest an incident response team | "This does not look like my work. Please treat it as an incident." |
+| Signs of a real attacker | Stop and touch nothing. Call. Follow the [hand-over](incident-handover.md) | "This does not look like my work. Please treat it as an incident." |
 | A system outside the scope looks weak | Do not test it. Mention it | "I noticed this from the outside. I did not touch it. Shall we add it?" |
 | "Can you just check this too?" | Pause until the change is in writing | "Happy to. I'll send a one-line scope change now." |
 | "Can you lower that score?" | Check your facts. Change errors, not the truth | "I can add your context beside the score. The finding stays." |

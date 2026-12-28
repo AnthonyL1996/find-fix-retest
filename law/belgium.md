@@ -14,6 +14,7 @@ Not legal advice. Take this to a lawyer with the [question list](lawyer-and-insu
 - a full notice within 72 hours to both
 - no publication without the CCB's agreement
 - no disruption of services
+- for some organisations, written agreement beforehand: check the list in the FAQ
 
 Do not build a business on route B. It has no payment, and it protects you only in Belgium.
 
@@ -21,7 +22,7 @@ Do not build a business on route B. It has no payment, and it protects you only 
 
 - **Hosting and other suppliers.** Your client can only give permission for what is theirs. Check the terms of hosts, cloud providers and outside APIs, and ask them where needed.
 - **Other countries.** A server or client abroad brings other criminal law. Ask before you accept.
-- **New numbers in the Criminal Code.** The CCB lists the old articles 314bis, 550bis and 550ter beside new ones, including 524 to 533. Legal sites gave different start dates (8 April and 1 September 2026). Let your lawyer fill in the right references.
+- **New numbers in the Criminal Code.** The CCB lists the old articles 314bis, 550bis and 550ter beside new ones, including 524 to 533. The start was [moved from 8 April to 1 September 2026](https://www.lexgo.be/nl/nieuws-en-publicaties/14688-in-wer-king-tre-ding-nieuw-straf-wet-boek-uitgesteld-tot-1-september), and older pages still show the first date. Let your lawyer confirm the references.
 - **Tools.** The law also covers [having tools made for hacking](https://elfri.be/tags/informaticafraude) without right. Ask how this applies to your toolkit.
 - **Liability clauses.** Belgian law [forbids unfair terms between businesses](https://cms.law/en/int/expert-guides/limitations-and-exclusions-of-liability-in-b2b-contracts/belgium), and limits how far you can exclude liability. A clause copied from a foreign template may be void.
 - **Subcontracting.** Since 2025, helpers and subcontractors [can be sued directly](https://www.crowell.com/en/insights/client-alerts/the-abolition-of-directors-quasi-immunity-by-book-6-looked-at-in-the-light-of-the-belgian-b2b-contractual-terms-legislation) unless contracts limit it. This matters when you work under a senior tester.

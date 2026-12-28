@@ -2,9 +2,9 @@
 
 Last verified: 2026-12-28
 
-Agents are good helpers here. In one study an AI agent placed second against ten professionals, with [82% of its reports valid](https://arxiv.org/abs/2512.09882) and more false alarms than people. So: let them search widely, and let a person decide.
+Agents are good helpers here. In one study, on a university network, the best AI setup placed second against ten professionals, with [82% of its reports valid](https://arxiv.org/abs/2512.09882) and more false alarms than people. So: let them search widely, and let a person decide.
 
-They can also be attacked. In another study, a booby-trapped target took over the machine of the testing agent [in 97.8% of runs](https://arxiv.org/abs/2606.24496). Build as if that will happen to you.
+They can also be attacked. In another study, a booby-trapped target ran its own code inside the worker of the testing agent [in 97.8% of runs](https://arxiv.org/abs/2606.24496), and from there sometimes reached the host. Build as if that will happen to you.
 
 ```mermaid
 flowchart LR

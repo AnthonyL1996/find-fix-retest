@@ -1,19 +1,22 @@
 # Example layout. The worker can reach only the gate. Build your own worker image with the tools you need.
-# Run from the job folder, which holds engagement.yaml. Never put model keys in the worker.
+# JOB_DIR is the folder of one job. It holds engagement.yaml and the stop file. Never put model keys in the worker.
+#   JOB_DIR=/path/to/job WORKER_IMAGE=your-image docker compose -f agents/compose.yml up
 services:
   gate:
     image: python:3.13-slim
     command: sh -c "pip install --quiet pyyaml==6.0.3 && python /tools/scope_gate.py /job/engagement.yaml --log /log/gate.jsonl --listen 0.0.0.0:8899"
     volumes:
       - ../tools:/tools:ro
-      - ./:/job:ro
-      - ./log:/log
+      - ${JOB_DIR:?set JOB_DIR to the folder with engagement.yaml}:/job:ro
+      - ${JOB_DIR:?}/log:/log
     networks: [inside, outside]
   worker:
     image: ${WORKER_IMAGE:?build your own worker image}
     environment:
       HTTP_PROXY: http://gate:8899
       HTTPS_PROXY: http://gate:8899
+      http_proxy: http://gate:8899 # Some tools, such as curl, read only the lower-case name.
+      https_proxy: http://gate:8899
     read_only: true
     tmpfs: [/tmp, /work]
     cap_drop: [ALL]

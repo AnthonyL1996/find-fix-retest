@@ -10,6 +10,8 @@ Opened or searched on 2026-12-28. "Summary" means that we read an extract, not t
 | [CMS: liability between businesses in Belgium](https://cms.law/en/int/expert-guides/limitations-and-exclusions-of-liability-in-b2b-contracts/belgium) | Unfair terms, liability limits | Extract |
 | [Crowell: Book 6 and subcontractors](https://www.crowell.com/en/insights/client-alerts/the-abolition-of-directors-quasi-immunity-by-book-6-looked-at-in-the-light-of-the-belgian-b2b-contractual-terms-legislation) | Direct claims against subcontractors | Extract |
 | [DLA Piper: late data agreements](https://privacymatters.dlapiper.com/2023/11/belgian-dpa-decides-on-the-invalidity-of-retroactive-data-processing-agreements/) | Data agreement before the test | Extract |
+| [GDPR Article 33](https://gdpr-info.eu/art-33/) | Reporting a breach | Summary of the page |
+| [Lexgo: Criminal Code postponed](https://www.lexgo.be/nl/nieuws-en-publicaties/14688-in-wer-king-tre-ding-nieuw-straf-wet-boek-uitgesteld-tot-1-september) | Start date | Summary of the page |
 | [Chambers: Belgium 2026](https://chambers.com/practice-guides/guides/cybersecurity-2026/belgium/trends-and-developments) | NIS2 pressure on suppliers | Extract |
 | [Vinçotte: CyFun](https://www.vincotte.be/en/pages/cyfun-cyberfundamentals) | CyberFundamentals | Extract |
 | [VLAIO: support in 2026](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid) | Subsidy through selected providers | Extract; the page did not open |

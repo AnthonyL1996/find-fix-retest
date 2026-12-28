@@ -6,6 +6,7 @@ import pathlib
 import socket
 import sys
 import threading
+import time
 
 import pytest
 import yaml
@@ -85,7 +86,33 @@ def test_everything_else_is_refused(lab):
     assert lab.ask("/no-host") == 403
     assert lab.ask(f"http://127.0.0.1:{lab.port}/", headers={"Transfer-Encoding": "chunked"}) == 403
     assert lab.tunnel(f"127.0.0.1:{lab.other_port}")[1] == "403"
+    assert lab.tunnel(f"127.0.0.1:{lab.port}")[1] == "403", "a tunnel would hide the method and path"
     assert not Target.seen
+    lines = [json.loads(x) for x in lab.log.read_text().splitlines()]
+    assert len(lines) == 7 and all(x["decision"].startswith("refused") for x in lines)
+
+
+def test_not_before_the_start(lab):
+    soon = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1)
+    assert lab.gate(permission__valid_from=soon.isoformat()).ask(f"http://127.0.0.1:{lab.port}/") == 403
+
+
+def test_the_checked_address_is_the_one_used(lab, monkeypatch):
+    """A name that changes between check and use must not reach the second address."""
+    lab.gate(gate__targets=[{"host": "shop.test", "port": lab.port, "private_address": True}])
+    real, answers = socket.getaddrinfo, iter(["127.0.0.1"])
+    monkeypatch.setattr(scope_gate.socket, "getaddrinfo", lambda host, *a, **k: real(
+        next(answers, "192.0.2.1") if host == "shop.test" else host, *a, **k))
+    assert lab.ask(f"http://shop.test:{lab.port}/") == 200
+
+
+def test_speed_limit_ends_after_a_minute(lab, monkeypatch):
+    lab.gate(gate__requests_per_minute=1)
+    url = f"http://127.0.0.1:{lab.port}/"
+    assert [lab.ask(url), lab.ask(url)] == [200, 403]
+    later = scope_gate.time.monotonic() + 61
+    monkeypatch.setattr(scope_gate.time, "monotonic", lambda: later)
+    assert lab.ask(url) == 200
 
 
 def test_dates(lab):
@@ -106,7 +133,7 @@ def test_private_addresses_need_a_clear_yes(lab):
 def test_stop_file_ends_new_and_open_traffic(lab):
     quiet = socket.create_server(("127.0.0.1", 0))  # a server that never closes: only the gate can end this
     port = quiet.getsockname()[1]
-    lab.gate(gate__targets=[{"host": "127.0.0.1", "port": port, "private_address": True}])
+    lab.gate(gate__targets=[{"host": "127.0.0.1", "port": port, "tls": True, "private_address": True}])
     s, status = lab.tunnel(f"127.0.0.1:{port}")
     far, _ = quiet.accept()
     assert status == "200"
@@ -116,12 +143,50 @@ def test_stop_file_ends_new_and_open_traffic(lab):
     s.settimeout(5)
     assert s.recv(10) == b"", "the open tunnel must end"
     assert lab.tunnel(f"127.0.0.1:{port}")[1] == "403"
+    assert [json.loads(x)["decision"] for x in lab.log.read_text().splitlines()][0] == "allowed"
+    assert "closed: stopped" in lab.log.read_text()
+
+
+def slow_target(lab):
+    quiet = socket.create_server(("127.0.0.1", 0))
+    port = quiet.getsockname()[1]
+    lab.gate(gate__methods=["GET", "POST"], gate__targets=[{"host": "127.0.0.1", "port": port, "private_address": True}])
+    s = socket.create_connection(("127.0.0.1", lab.server.server_port), timeout=5)
+    return quiet, port, s
+
+
+def test_stop_cuts_an_answer_under_way(lab):
+    quiet, port, s = slow_target(lab)
+    s.sendall(f"GET http://127.0.0.1:{port}/ HTTP/1.1\r\n\r\n".encode())
+    far, _ = quiet.accept()
+    far.recv(4096)
+    far.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\nfirst")
+    got = b""
+    while b"first" not in got:
+        got += s.recv(4096)
+    (lab.folder / "STOP").touch()
+    far.sendall(b"second")
+    assert s.recv(4096) == b""
+
+
+def test_stop_holds_back_a_request_that_was_still_arriving(lab):
+    quiet, port, s = slow_target(lab)
+    s.sendall(f"POST http://127.0.0.1:{port}/ HTTP/1.1\r\nContent-Length: 4\r\n\r\nab".encode())
+    time.sleep(0.3)
+    (lab.folder / "STOP").touch()
+    s.sendall(b"cd")
+    assert b"403" in s.recv(4096)
+    quiet.settimeout(0.5)
+    with pytest.raises(TimeoutError):
+        quiet.accept()
 
 
 @pytest.mark.parametrize("change", [
     {"permission__signed": False}, {"permission__signed": "yes"}, {"permission__valid_until": "2027-01-01T00:00:00"},
     {"gate__targets": []}, {"gate__targets": [{"host": "*.example.com", "port": 443}]},
     {"gate__targets": [{"host": "10.0.0.0/8", "port": 443}]}, {"gate__targets": [{"host": "example.com"}]},
+    {"gate__targets": [{"host": "example.com", "port": 443, "private_address": "false"}]},
+    {"gate__targets": [{"host": "example.com", "port": 443, "privat_address": True}]},
     {"gate__requests_per_minute": 0}, {"gate__methods": []}])
 def test_unclear_scope_does_not_start(lab, change):
     with pytest.raises(SystemExit, match="scope refused"):

@@ -23,4 +23,5 @@ status: fixed
 retest:
   by: Sam Sample (made up)
   'on': *id001
+  passed: true
   result: The same request now answers 403. Normal invoice summaries still work.

@@ -1,6 +1,6 @@
 # The stages of a job
 
-Good client relations come from no surprises. Each stage ends with something in writing.
+No clients yet? Start with [the first three](first-three.md). Good client relations come from no surprises. Each stage ends with something in writing.
 
 | Stage | You do | The client gets | Move on when |
 |---|---|---|---|

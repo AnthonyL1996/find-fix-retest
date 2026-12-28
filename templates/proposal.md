@@ -18,7 +18,7 @@ Date: […] Valid until: […]
 ## What you get
 
 - An update at the end of each test day
-- A call the same day for urgent findings
+- A call within the hour once an urgent finding is confirmed
 - A report for managers and developers
 - A call to explain it
 - One retest of the reported findings, if asked before […]

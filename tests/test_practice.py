@@ -48,6 +48,22 @@ def test_normal_use_works(run, fixed):
     assert c.call("/api/invoices/1")[0] == 401
 
 
+def test_login_lock_ends_by_itself(run, monkeypatch):
+    c = replay.Client(run(True))
+    assert not replay.CHECKS["F-03"](c)[0]
+    with pytest.raises(RuntimeError):
+        c.login("bram", "rye-bread-2")
+    later = app.time.monotonic() + app.LOCK_SECONDS + 1
+    monkeypatch.setattr(app.time, "monotonic", lambda: later)
+    assert c.login("bram", "rye-bread-2")
+
+
+def test_app_listens_on_this_machine_only():
+    s = app.server()
+    assert s.server_address[0] == "127.0.0.1"
+    s.server_close()
+
+
 def test_replay_command_tells_unreachable_from_gone():
     r = subprocess.run([sys.executable, ROOT / "practice/replay.py", "F-01", "--url", "http://127.0.0.1:9"])
     assert r.returncode == 2
@@ -65,6 +81,6 @@ def test_whole_job_runs_through_the_scope_gate(run, tmp_path):
     client = replay.Client(url, f"127.0.0.1:{gate.server_port}")
     assert all(check(client)[0] for check in replay.CHECKS.values())
     (tmp_path / "STOP").touch()
-    with pytest.raises((RuntimeError, ValueError)):
+    with pytest.raises(RuntimeError, match="stopped"):
         replay.CHECKS["F-01"](client)
     gate.shutdown()

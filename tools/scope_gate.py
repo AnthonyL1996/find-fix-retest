@@ -4,7 +4,7 @@
 It enforces the signed scope outside the AI: hosts, ports, methods, dates, speed and a stop file.
 Usage: scope_gate.py ENGAGEMENT.yaml --log gate.jsonl [--listen 127.0.0.1:8899]
 
-Limits: inside HTTPS it sees only host and port, so method limits apply to plain HTTP only.
+Limits: inside HTTPS it sees only host and port. Tunnels (CONNECT) are allowed only to targets marked `tls: true`.
 """
 import argparse
 import collections
@@ -46,7 +46,10 @@ class Scope:
                 host, port = str(t["host"]).lower().rstrip("."), t["port"]
                 if not host or "*" in host or "/" in host or type(port) is not int:
                     raise ValueError(f"target {t} must be one exact host and one port")
-                self.targets[host, port] = bool(t.get("private_address", False))
+                flags = {k: v for k, v in t.items() if k not in ("host", "port")}
+                if set(flags) - {"tls", "private_address"} or any(type(v) is not bool for v in flags.values()):
+                    raise ValueError(f"target {t}: only tls and private_address, each true or false without quotes")
+                self.targets[host, port] = flags
             self.methods = {str(m).upper() for m in gate["methods"]}
             self.per_minute = gate["requests_per_minute"]
             if type(self.per_minute) is not int or self.per_minute < 1 or not self.targets or not self.methods:
@@ -69,12 +72,14 @@ class Scope:
         if not self.start <= datetime.datetime.now(datetime.timezone.utc) <= self.end:
             raise Refused("outside the agreed dates")
 
-    def allow(self, host, port, method=None):
+    def allow(self, host, port, method=None, tunnel=False):
         """Return the one address to connect to, or raise Refused."""
         self.still_open()
         host = host.lower().rstrip(".")
         if (host, port) not in self.targets:
             raise Refused("not in scope")
+        if tunnel != self.targets[host, port].get("tls", False):
+            raise Refused("tunnels are only for targets marked tls, and those need a tunnel")
         if method is not None and method not in self.methods:
             raise Refused("method not agreed")
         with self.lock:
@@ -88,12 +93,13 @@ class Scope:
             address = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)[0][4][0]
         except OSError:
             raise Refused("name does not resolve") from None
-        if not ipaddress.ip_address(address).is_global and not self.targets[host, port]:
+        if not ipaddress.ip_address(address).is_global and not self.targets[host, port].get("private_address"):
             raise Refused("name points to a private address")
         return address  # connect to this address, so that a second lookup cannot change it
 
 
 class Gate(http.server.BaseHTTPRequestHandler):
+    timeout = 60
     scope, log_path, log_lock = None, None, threading.Lock()
 
     def log_message(self, *args):
@@ -115,7 +121,7 @@ class Gate(http.server.BaseHTTPRequestHandler):
         host, _, port = self.path.rpartition(":")
         try:
             port = int(port)
-            address = self.scope.allow(host, port)
+            address = self.scope.allow(host, port, tunnel=True)
             far = socket.create_connection((address, port), timeout=15)
         except ValueError:
             return self.refuse("bad address")
@@ -157,28 +163,39 @@ class Gate(http.server.BaseHTTPRequestHandler):
             address = self.scope.allow(host, port, self.command)
         except Refused as e:
             return self.refuse(str(e), host, port, path)
-        body = self.rfile.read(length)
+        try:
+            body = self.rfile.read(length)
+            self.scope.still_open()  # the body may have taken a while
+        except Refused as e:
+            return self.refuse(str(e), host, port, path)
         headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
         headers["Host"] = f"{host}:{port}"  # never the header the client sent: it could name another site
         far = http.client.HTTPConnection(address, port, timeout=30)
         try:
             far.request(self.command, path + (f"?{url.query}" if url.query else ""), body, headers)
             answer = far.getresponse()
-            data = answer.read()
         except (OSError, http.client.HTTPException, ValueError):
+            far.close()
             return self.refuse("target does not answer", host, port, path)
+        self.note("allowed", host, port, path)
+        self.close_connection = True
+        try:
+            self.scope.still_open()
+            self.send_response(answer.status)
+            for k, v in answer.getheaders():
+                if k.lower() not in HOP:
+                    self.send_header(k, v)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            while data := answer.read1(65536):
+                self.scope.still_open()  # a stop also cuts an answer that is under way
+                self.wfile.write(data)
+        except Refused as e:
+            self.note(f"closed: {e}", host, port, path)
+        except (OSError, http.client.HTTPException):
+            self.note("closed: connection lost", host, port, path)
         finally:
             far.close()
-        self.note("allowed", host, port, path)
-        self.send_response(answer.status)
-        for k, v in answer.getheaders():
-            if k.lower() not in HOP | {"content-length"}:
-                self.send_header(k, v)
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.close_connection = True
-        if self.command != "HEAD":
-            self.wfile.write(data)
 
     do_GET = do_HEAD = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = plain
 
