@@ -16,11 +16,11 @@ A made-up bakery has an ordering portal with an AI assistant. Take the job from 
 2. Read the scope in [engagement.yaml](engagement.yaml). What is off limits?
 3. Start the app: `python3 practice/app.py`
 4. In a second terminal, start the gate: `python3 tools/scope_gate.py practice/engagement.yaml --log /tmp/gate.jsonl`
-5. In a third terminal, try the portal:
+5. In a third terminal, try the portal. The `-x` part sends the request through the gate:
 
    ```bash
-   curl -s http://127.0.0.1:8801/login -d '{"user": "anna", "password": "croissant-1"}'
-   curl -s http://127.0.0.1:8801/api/invoices/1 -H "Authorization: Bearer PASTE-THE-TOKEN"
+   curl -s -x http://127.0.0.1:8899 http://127.0.0.1:8801/login -d '{"user": "anna", "password": "croissant-1"}'
+   curl -s -x http://127.0.0.1:8899 http://127.0.0.1:8801/api/invoices/1 -H "Authorization: Bearer PASTE-THE-TOKEN"
    ```
 
    | Address | What it does |
@@ -47,4 +47,4 @@ python3 tools/report.py practice                                                
 
 Search [app.py](app.py) for `FIXED` to see each repair. Read the finished [report](report.md). Then explain F-01 to someone without a technical background in two minutes. That is the skill clients pay for.
 
-Try the stop: create a file named `STOP` in this folder and replay again. Delete it afterwards.
+Try the stop: run `touch practice/STOP` and replay again. Afterwards run `rm practice/STOP`.

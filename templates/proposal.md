@@ -34,7 +34,8 @@ Date: […] Valid until: […]
 ## Dates and price
 
 - Test: […] to […] Draft report: […] Retest: […]
-- Fixed price: […] excluding VAT. Payment: […]
+- Fixed price: […] excluding VAT. Payment: [for example: half at the start, half with the final report]
+- Repaired code: [who owns it, and from when. Lawyer to confirm]
 - Extra work is agreed in writing first.
 
 ## Good to know

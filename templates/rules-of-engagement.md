@@ -44,3 +44,5 @@ A scope change counts only after a written yes from […], and after the scope g
 
 - Test accounts and access are removed by […]
 - Data and logs are deleted by […], except […]
+
+Signed for [client]: name, role, date  Signed by [your company]: name, date

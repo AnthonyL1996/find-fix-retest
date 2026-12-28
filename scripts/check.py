@@ -10,7 +10,7 @@ OWN = "https://github.com/AnthonyL1996/"
 
 
 def pages(root):
-    return [p for p in sorted(root.rglob("*.md")) if ".pytest_cache" not in p.parts]
+    return [p for p in sorted(root.rglob("*.md")) if not {".pytest_cache", ".venv", "node_modules"} & set(p.relative_to(root).parts)]
 
 
 def check_links(root):

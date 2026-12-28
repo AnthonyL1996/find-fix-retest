@@ -92,6 +92,17 @@ def test_everything_else_is_refused(lab):
     assert len(lines) == 7 and all(x["decision"].startswith("refused") for x in lines)
 
 
+@pytest.mark.parametrize("line, headers", [
+    ("POST http://{t}/", "Content-Length: 4\r\nContent-Length: 0"), ("POST http://{t}/", "Content-Length: -1"),
+    ("POST http://{t}/", "Content-Length: 99999999999"), ("GET https://{t}/", "A: b"), ("TRACE http://{t}/", "A: b")])
+def test_odd_requests_are_refused_and_logged(lab, line, headers):
+    lab.gate(gate__methods=["GET", "POST"])
+    s = socket.create_connection(("127.0.0.1", lab.server.server_port), timeout=5)
+    s.sendall(f"{line.format(t=f'127.0.0.1:{lab.port}')} HTTP/1.1\r\n{headers}\r\n\r\nABCD".encode())
+    assert b" 403 " in s.recv(4096).split(b"\r\n")[0]
+    assert not Target.seen and "refused" in lab.log.read_text()
+
+
 def test_not_before_the_start(lab):
     soon = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1)
     assert lab.gate(permission__valid_from=soon.isoformat()).ask(f"http://127.0.0.1:{lab.port}/") == 403
@@ -185,6 +196,7 @@ def test_stop_holds_back_a_request_that_was_still_arriving(lab):
     {"permission__signed": False}, {"permission__signed": "yes"}, {"permission__valid_until": "2027-01-01T00:00:00"},
     {"gate__targets": []}, {"gate__targets": [{"host": "*.example.com", "port": 443}]},
     {"gate__targets": [{"host": "10.0.0.0/8", "port": 443}]}, {"gate__targets": [{"host": "example.com"}]},
+    {"gate__targets": [{"host": "example.com", "port": "443"}]},
     {"gate__targets": [{"host": "example.com", "port": 443, "private_address": "false"}]},
     {"gate__targets": [{"host": "example.com", "port": 443, "privat_address": True}]},
     {"gate__requests_per_minute": 0}, {"gate__methods": []}])

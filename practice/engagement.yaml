@@ -19,7 +19,7 @@ gate:
     - {host: 127.0.0.1, port: 8802, private_address: true}
   methods: [GET, POST]
   requests_per_minute: 120
-  stop_file: STOP
+  stop_file: STOP # In the same folder as this file.
 scope:
   in: ["Ordering portal API"]
   out: ["Hosting provider and network", "Overloading the service", "Tricking staff", "Any real person's data"]

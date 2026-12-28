@@ -15,6 +15,14 @@ Opened or searched on 2026-12-28. "Summary" means that we read an extract, not t
 | [Chambers: Belgium 2026](https://chambers.com/practice-guides/guides/cybersecurity-2026/belgium/trends-and-developments) | NIS2 pressure on suppliers | Extract |
 | [Vinçotte: CyFun](https://www.vincotte.be/en/pages/cyfun-cyberfundamentals) | CyberFundamentals | Extract |
 | [VLAIO: support in 2026](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid) | Subsidy through selected providers | Extract; the page did not open |
+| [VLAIO: kmo-portefeuille](https://www.vlaio.be/nl/nieuws/budget-kmo-portefeuille-is-uitgeput) | End of the scheme | Extract |
+| [Sectricity: subsidies](https://sectricity.com/blog/pentest-subsidies-belgium/) | Rate and amounts; a provider, updated in October 2026 | Summary of the page |
+| [AWS: penetration testing](https://aws.amazon.com/security/penetration-testing/) | What AWS allows | Extract |
+| [AWS: access for third parties](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html), [SecurityAudit](https://docs.aws.amazon.com/IAM/latest/UserGuide/temporary-delegation-policy-evaluation-guidelines.html) | Safe read-only access | Extracts |
+| [Google Cloud: security FAQ](https://support.google.com/cloud/answer/6262505?hl=en) | What Google allows | Extract; an old page |
+| [Google Cloud: service accounts](https://docs.cloud.google.com/iam/docs/best-practices-service-accounts), [basic roles](https://docs.cloud.google.com/iam/docs/using-iam-securely) | Identity checks | Extracts |
+| [OWASP: secure code review](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html), [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) | Code review | Extracts |
+| [OWASP: AI red teaming guide](https://genai.owasp.org/2025/01/22/announcing-the-owasp-gen-ai-red-teaming-guide/), [MCP servers](https://genai.owasp.org/resource/cheatsheet-a-practical-guide-for-securely-using-third-party-mcp-servers-1-0/) | AI tests | Extracts of the announcement pages |
 | [NCSC UK: penetration testing](https://www.ncsc.gov.uk/guidance/penetration-testing) | Pattern of an engagement | Extract |
 | [OWASP testing guide](https://owasp.org/www-project-web-security-testing-guide/), [ASVS](https://owasp.org/www-project-asvs/), [API Top 10](https://owasp.org/API-Security/) | Method | Extracts; the API page was not opened |
 | [OWASP Top 10:2025](https://owasp.org/Top10/2025/0x00_2025-Introduction/) | Categories | Extract |

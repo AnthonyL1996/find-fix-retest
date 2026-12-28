@@ -39,7 +39,12 @@ def test_sample_report_is_current():
     ({"verified": {"by": SAM, "on": "2026-12-28"}}, "between the start"),
     ({"retest": {"by": SAM, "on": DAY, "passed": False, "result": "Still there"}}, "needs a retest"),
     ({"retest": {"by": "an AI agent", "on": DAY, "passed": True, "result": "Gone"}}, "needs a retest"),
-    ({"status": "accepted"}, "accepted risk needs"), ({"retest": None}, "needs a retest"), ({"status": "probably fine"}, "status must be")])
+    ({"status": "accepted"}, "accepted risk needs"), ({"evidence": "N/A"}, "missing evidence"),
+    ({"fix": "TODO_LATER"}, "missing fix"), ({"found_by": []}, "missing found_by"),
+    ({"status": "accepted", "accepted": {"by": "Client director"}}, "accepted risk needs"),
+    ({"status": "accepted", "accepted": {"by": SAM, "on": DAY}}, "accepted risk needs"),
+    ({"status": "accepted", "accepted": {"by": "Client director", "on": datetime.date(2099, 1, 1)}}, "accepted risk needs"),
+    ({"retest": {"by": SAM, "on": datetime.date(2026, 12, 27), "passed": True, "result": "Gone"}}, "needs a retest"), ({"retest": None}, "needs a retest"), ({"status": "probably fine"}, "status must be")])
 def test_weak_findings_are_refused(job, bad, why):
     with pytest.raises(report.Problem, match=why):
         job(**bad)
@@ -56,6 +61,27 @@ def test_unsigned_permission_gives_no_report(job, tmp_path):
     path.write_text(path.read_text().replace("signed: true", "signed: false"))
     with pytest.raises(report.Problem, match="not signed"):
         report.load(tmp_path / "job")
+
+
+@pytest.mark.parametrize("path, value, why", [
+    (["client"], "[…]", "client is empty"), (["summary"], "TODO", "summary is empty"), (["limits"], [], "limits is empty"),
+    (["dates", "end"], datetime.date(2020, 1, 1), "in order"), (["dates", "report"], datetime.date(2099, 1, 1), "future"),
+    (["permission", "valid_until"], "2026-01-01T00:00:00+01:00", "outside the signed permission")])
+def test_weak_job_details_are_refused(job, tmp_path, path, value, why):
+    file = tmp_path / "job/engagement.yaml"
+    data = yaml.safe_load(file.read_text())
+    spot = data
+    for key in path[:-1]:
+        spot = spot[key]
+    spot[path[-1]] = value
+    file.write_text(yaml.safe_dump(data))
+    with pytest.raises(report.Problem, match=why):
+        report.load(tmp_path / "job")
+
+
+def test_accepted_risk_is_shown(job):
+    text = report.render(*job(status="accepted", accepted={"by": "Client director", "on": DAY}))
+    assert "**Accepted by** Client director, 2026-12-28." in text
 
 
 def test_open_findings_are_counted(job):

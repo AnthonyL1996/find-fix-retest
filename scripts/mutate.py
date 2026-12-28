@@ -40,6 +40,18 @@ BREAKS = [
     ("report without permission", REPORT, 'if job["permission"]["signed"] is not True:', "if False:", TESTS),
     ("practice app on every network", APP, '(("127.0.0.1", port), handler)', '(("0.0.0.0", port), handler)', TESTS),
     ("login lock never ends", APP, "if time.monotonic() - t < LOCK_SECONDS", "if True", TESTS),
+    ("two body lengths", GATE, "len(lengths) == 1 and", "", TESTS),
+    ("no body limit", GATE, "not 0 <= length <= MAX_BODY", "length < 0", TESTS),
+    ("negative body length", GATE, "not 0 <= length <= MAX_BODY", "length > MAX_BODY", TESTS),
+    ("other schemes pass", GATE, 'url.scheme != "http" or ', "", TESTS),
+    ("port as text accepted", GATE, "or type(port) is not int:", ":", TESTS),
+    ("report from the future", REPORT, "written <= tomorrow", "written", TESTS),
+    ("retest before the finding", REPORT, 'v["on"] <= retest["on"] <= written', 'retest["on"] <= written', TESTS),
+    ("accepted without a date", REPORT, 'or not is_date(accepted.get("on")) or not v["on"] <= accepted["on"] <= written', "", TESTS),
+    ("tester accepts the risk", REPORT, 'or accepted["by"] in testers', "", TESTS),
+    ("empty lists accepted", REPORT, "return not value or any(weak(v) for v in value)\n", "return False\n", TESTS),
+    ("test outside the permission", REPORT, "if not first <= start <= end <= last:", "if False:", TESTS),
+    ("job placeholders accepted", REPORT, "for k in JOB_TEXT if weak(job.get(k))", "for k in ()", TESTS),
     ("report accepts any tester", REPORT, 'v.get("by") not in testers:', "False:", TESTS),
     ("report accepts out of scope", REPORT, 'if f["where"]["target"] not in job["scope"]["in"]:', "if False:", TESTS),
     ("report accepts fixed without retest", REPORT, 'if f["status"] == "fixed" and not', "if False and not", TESTS),
@@ -55,7 +67,7 @@ def main():
     for name, file, old, new, command in BREAKS:
         with tempfile.TemporaryDirectory() as tmp:
             copy = pathlib.Path(tmp) / "r"
-            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", ".pytest_cache"))
             text = (copy / file).read_text()
             assert text.count(old) == 1, f"{name}: the text to change is there {text.count(old)} times"
             (copy / file).write_text(text.replace(old, new))

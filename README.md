@@ -18,7 +18,7 @@ You already read code, know how logins and APIs are built, and can repair what y
 | [services/](services/offers.md) | Three services, what each delivers, and [how to price them](services/pricing.md) |
 | [client/](client/stages.md) | [The first three clients](client/first-three.md), every stage of a job, [how to communicate](client/communication.md), [difficult moments](client/difficult-moments.md), [incident hand-over](client/incident-handover.md) and the [private repository](client/private-repo.md) |
 | [law/](law/belgium.md) | Belgian rules, [personal data](law/personal-data.md), [questions for your lawyer and insurer](law/lawyer-and-insurer.md) |
-| [method/](method/overview.md) | How to test [web and APIs](method/web-and-api.md) and [AI apps](method/ai-apps.md), [proof and severity](method/proof-and-severity.md) and [evidence](method/evidence.md) |
+| [method/](method/overview.md) | How to test [web and APIs](method/web-and-api.md) and [AI apps](method/ai-apps.md), review [code](method/code-review.md) and [AWS or Google Cloud](method/cloud.md), plan [AI tests](method/ai-test-plan.md), [proof and severity](method/proof-and-severity.md) and [evidence](method/evidence.md) |
 | [agents/](agents/architecture.md) | A safe setup, [workflows](agents/workflows.md) and [rules for AI models](agents/model-rules.md) |
 | [templates/](templates/README.md) | Intake, proposal, permission, rules of engagement, updates, retest letter |
 | [tools/](tools/README.md) | The scope gate and the report builder |

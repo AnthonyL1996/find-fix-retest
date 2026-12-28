@@ -1,0 +1,4 @@
+FROM python:3.13-slim
+RUN pip install --no-cache-dir pyyaml==6.0.3
+COPY tools/scope_gate.py /scope_gate.py
+CMD ["python", "/scope_gate.py", "/job/engagement.yaml", "--log", "/log/gate.jsonl", "--listen", "0.0.0.0:8899"]

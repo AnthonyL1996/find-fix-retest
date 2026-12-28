@@ -27,6 +27,9 @@ HOP = {"connection", "proxy-connection", "proxy-authorization", "keep-alive", "t
        "transfer-encoding"}
 
 
+MAX_BODY = 10 * 1024 * 1024
+
+
 class Refused(Exception):
     pass
 
@@ -154,10 +157,11 @@ class Gate(http.server.BaseHTTPRequestHandler):
         host, path = url.hostname or "", url.path or "/"
         try:
             port = url.port or 80
-            length = int(self.headers.get("Content-Length") or 0)
+            lengths = self.headers.get_all("Content-Length") or ["0"]
+            length = int(lengths[0]) if len(lengths) == 1 and lengths[0].strip().isdecimal() else -1
         except ValueError:
             return self.refuse("bad request")
-        if url.scheme != "http" or not host or length < 0 or "Transfer-Encoding" in self.headers:
+        if url.scheme != "http" or not host or not 0 <= length <= MAX_BODY or "Transfer-Encoding" in self.headers:
             return self.refuse("bad request", host, port)
         try:
             address = self.scope.allow(host, port, self.command)
@@ -197,7 +201,11 @@ class Gate(http.server.BaseHTTPRequestHandler):
         finally:
             far.close()
 
-    do_GET = do_HEAD = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = plain
+    def __getattr__(self, name):
+        """Send every method through the same checks, so that unusual ones are refused and logged too."""
+        if name.startswith("do_"):
+            return self.plain
+        raise AttributeError(name)
 
 
 def serve(engagement, log, listen="127.0.0.1:8899"):

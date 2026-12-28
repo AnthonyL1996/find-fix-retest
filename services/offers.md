@@ -31,4 +31,6 @@ Start with the first. It uses what you can do today and brings the clients for t
 
 ## Subsidy in Flanders
 
-VLAIO pays part of a cybersecurity improvement track for SMEs. We found different rates, so check the current one. The client must use [a provider that VLAIO selected](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid). Working as a subcontractor of one could be a way in: ask them. We checked the 2026 rules only.
+VLAIO pays part of a cybersecurity improvement track. In October 2026 [Sectricity](https://sectricity.com/blog/pentest-subsidies-belgium/) reported 50% for SMEs, for projects from EUR 7,100 to 39,900; check the current rate. The client must use [a provider that VLAIO selected](https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid). Working as a subcontractor of one could be a way in: ask them.
+
+The older `kmo-portefeuille` [stops on 1 January 2027](https://www.vlaio.be/nl/nieuws/budget-kmo-portefeuille-is-uitgeput), and its 2026 budget is used up. Do not promise it to clients.

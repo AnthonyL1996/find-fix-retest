@@ -3,10 +3,12 @@
 #   JOB_DIR=/path/to/job WORKER_IMAGE=your-image docker compose -f agents/compose.yml up
 services:
   gate:
-    image: python:3.13-slim
-    command: sh -c "pip install --quiet pyyaml==6.0.3 && python /tools/scope_gate.py /job/engagement.yaml --log /log/gate.jsonl --listen 0.0.0.0:8899"
+    build: {context: .., dockerfile: agents/Dockerfile.gate}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8899), 2)"]
+      interval: 2s
+      retries: 15
     volumes:
-      - ../tools:/tools:ro
       - ${JOB_DIR:?set JOB_DIR to the folder with engagement.yaml}:/job:ro
       - ${JOB_DIR:?}/log:/log
     networks: [inside, outside]
@@ -22,7 +24,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [inside]
-    depends_on: [gate]
+    depends_on:
+      gate: {condition: service_healthy}
 networks:
   inside:
     internal: true # No route to the internet or to your own network.

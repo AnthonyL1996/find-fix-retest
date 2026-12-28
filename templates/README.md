@@ -8,6 +8,7 @@ Drafts in plain English. **Have a lawyer check the proposal, permission and rule
 | [Proposal](proposal.md) | Proposal | Yes, both |
 | [Permission](permission.md) | Permission | Yes, by every owner |
 | [Rules of engagement](rules-of-engagement.md) | Permission | Yes, both |
+| [Subcontractor points](subcontractor.md) | Permission | Input for your lawyer |
 | [Update](update.md) | Test | No |
 | [Urgent finding](urgent-finding.md) | Test | No |
 | [Retest letter](retest-letter.md) | Retest | Yes, by you |

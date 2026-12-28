@@ -29,7 +29,7 @@ You are an independent reviewer: a senior web and AI penetration tester who has 
 - Market: https://chambers.com/practice-guides/guides/cybersecurity-2026/belgium/trends-and-developments · https://www.vlaio.be/nl/nieuws/krijg-ook-2026-vlaio-steun-om-te-investeren-cyberveiligheid · https://sectricity.com/blog/pentest-subsidies-belgium/
 - Learning: https://portswigger.net/web-security · https://owasp.org/projects/crapi · https://owasp.org/www-project-juice-shop/
 
-**Expand.** Propose at most ten additions, best first. For each: the file, its outline, why it matters to a client or to safety, the source, and the effort (small, medium, large). Consider at least: cloud configuration, mobile APIs, source-code review by language, a subcontractor agreement, and Dutch or French templates. Say what you would leave out.
+**Expand.** Propose at most ten additions, best first. For each: the file, its outline, why it matters to a client or to safety, the source, and the effort (small, medium, large). Consider at least: mobile APIs, a sample review of a cloud setup, and a second practice client with a harder AI agent. Templates stay in English. Say what you would leave out.
 
 **Answer in this form, under 1600 words**
 

@@ -18,7 +18,9 @@ from cvss.exceptions import CVSSError
 NEED = ("id", "title", "cvss", "where", "summary", "impact", "evidence", "replay", "fix", "references", "found_by",
         "verified", "status")
 STATUS = {"open": "Open", "fixed": "Fixed, retested", "accepted": "Risk accepted by the client"}
-PLACEHOLDER = re.compile(r"\b(todo|tbd|fixme|xxx)\b|\[…\]|\[\.\.\.\]", re.I)
+JOB_TEXT = ("title", "client", "notice", "version", "handling", "people", "scope", "method", "limits", "summary", "next_steps",
+            "strengths")
+PLACEHOLDER = re.compile(r"(?<![a-z])(todo|tbd|fixme|xxx)(?![a-z])|^\s*n/?a\s*$|\[…\]|\[\.\.\.\]", re.I)
 ORDER = ["Critical", "High", "Medium", "Low", "None"]
 
 
@@ -30,6 +32,8 @@ def weak(value):
     """Empty, blank or still a placeholder, at any depth."""
     if isinstance(value, dict):
         return not value or any(weak(v) for v in value.values())
+    if isinstance(value, (list, tuple)):
+        return not value or any(weak(v) for v in value)
     return value is None or not str(value).strip() or bool(PLACEHOLDER.search(str(value)))
 
 
@@ -41,11 +45,17 @@ def load(folder):
     folder = pathlib.Path(folder)
     job = yaml.safe_load((folder / "engagement.yaml").read_text())
     findings, errors, seen = [], [], set()
-    testers, start, written = set(job["people"]["testers"]), job["dates"]["start"], job["dates"]["report"]
+    testers = set(job["people"]["testers"])
+    start, end, written = (job["dates"][k] for k in ("start", "end", "report"))
+    errors += [f"engagement.yaml: {k} is empty or still a placeholder" for k in JOB_TEXT if weak(job.get(k))]
     if job["permission"]["signed"] is not True:
         errors.append("engagement.yaml: the permission is not signed")
-    if not (is_date(start) and is_date(written) and start <= written <= datetime.date.today() + datetime.timedelta(days=1)):
-        raise Problem("engagement.yaml: dates.start and dates.report must be dates, in order and not in the future")
+    tomorrow = datetime.date.today() + datetime.timedelta(days=1)  # time zones differ
+    if not (all(map(is_date, (start, end, written))) and start <= end <= written <= tomorrow):
+        raise Problem("engagement.yaml: dates.start, end and report must be dates, in order and not in the future")
+    first, last = (datetime.datetime.fromisoformat(str(job["permission"][k])).date() for k in ("valid_from", "valid_until"))
+    if not first <= start <= end <= last:
+        errors.append("engagement.yaml: the test dates fall outside the signed permission")
     for path in sorted((folder / "findings").iterdir()):
         if path.suffix != ".yaml" or not path.is_file():
             errors.append(f"{path.name}: unexpected file; findings end in .yaml")
@@ -75,7 +85,8 @@ def load(folder):
                                            and retest.get("passed") is True and not weak(retest.get("result"))):
             errors.append(f"{path.name}: a fixed finding needs a retest: tester, date, passed: true and a result")
         accepted = f.get("accepted") or {}
-        if f["status"] == "accepted" and (weak(accepted.get("by")) or not is_date(accepted.get("on"))):
+        if f["status"] == "accepted" and (weak(accepted.get("by")) or accepted["by"] in testers
+                                           or not is_date(accepted.get("on")) or not v["on"] <= accepted["on"] <= written):
             errors.append(f"{path.name}: an accepted risk needs the client's name and a date")
         try:
             score = CVSS4(f["cvss"])
