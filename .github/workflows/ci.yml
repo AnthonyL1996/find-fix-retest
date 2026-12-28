@@ -20,3 +20,12 @@ jobs:
       - run: python scripts/check.py
       - run: python -m pytest -q
       - run: python scripts/mutate.py
+      # The homelab network, built with Linux namespaces. The two broken versions must be caught.
+      - run: sudo env "PATH=$PATH" tests/lab.sh
+      - run: |
+          for broken in weak open; do
+            if sudo env "PATH=$PATH" tests/lab.sh $broken > out.txt; then cat out.txt; exit 1; fi
+            cat out.txt
+            grep -q '^LEAK' out.txt
+          done
+        shell: bash

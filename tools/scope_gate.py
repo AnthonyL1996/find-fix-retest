@@ -16,6 +16,7 @@ import json
 import pathlib
 import select
 import socket
+import socketserver
 import sys
 import threading
 import time
@@ -208,12 +209,19 @@ class Gate(http.server.BaseHTTPRequestHandler):
         raise AttributeError(name)
 
 
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):
+        """Without the name lookup of the standard server, which stalls the start where DNS is blocked."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def serve(engagement, log, listen="127.0.0.1:8899"):
     host, _, port = listen.rpartition(":")
     handler = type("BoundGate", (Gate,), {"scope": Scope(engagement), "log_path": log})
-    server = http.server.ThreadingHTTPServer((host, int(port)), handler)
-    server.daemon_threads = True
-    return server
+    return Server((host, int(port)), handler)
 
 
 if __name__ == "__main__":

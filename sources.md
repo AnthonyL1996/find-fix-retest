@@ -18,6 +18,7 @@ Opened or searched on 2026-12-28. "Summary" means that we read an extract, not t
 | [VLAIO: kmo-portefeuille](https://www.vlaio.be/nl/nieuws/budget-kmo-portefeuille-is-uitgeput) | End of the scheme | Extract |
 | [Sectricity: subsidies](https://sectricity.com/blog/pentest-subsidies-belgium/) | Rate and amounts; a provider, updated in October 2026 | Summary of the page |
 | [Proxmox: containers](https://pve.proxmox.com/wiki/Linux_Container), [guide, version 8](https://pve.proxmox.com/pve-docs-8/pve-admin-guide.html), [current guide](https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf) | VMs or containers, Docker in a VM, second factor | Extracts |
+| [Proxmox: upgrade from 8 to 9](https://pve.proxmox.com/wiki/Upgrade_from_8_to_9), [firewall](https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html) | Homelab setup | Extracts |
 | [Kubernetes: network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/), [checklist](https://kubernetes.io/docs/concepts/security/security-checklist/), [application checklist](https://kubernetes.io/docs/concepts/security/application-security-checklist/), [secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/) | Lab and review | Extracts |
 | [OWASP Kubernetes Top 10](https://kubernetes-top10.owasp.org/) | Review | Extract |
 | [AWS: penetration testing](https://aws.amazon.com/security/penetration-testing/) | What AWS allows | Extract |

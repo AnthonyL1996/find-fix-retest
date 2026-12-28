@@ -2,7 +2,7 @@
 
 Last verified: 2026-12-28
 
-Run the [agent setup](architecture.md) on your own hardware. Client data stays with you, and you can throw a whole job away afterwards. This is a design from the linked guidance. We have not run it on real hardware.
+Run the [agent setup](architecture.md) on your own hardware. Client data stays with you, and you can throw a whole job away afterwards. This page is the design. **Already have a Proxmox server? Follow the [step-by-step setup](homelab.md).** We have not run either on real hardware.
 
 ## Which one for what
 
@@ -27,7 +27,7 @@ flowchart LR
     Admin -->|control and results| Gate
 ```
 
-1. **Networks.** A management network, and a separate bridge or VLAN for each job. The job network has no gateway and no route to your home, office or management network.
+1. **Networks.** A management network, and a separate bridge or VLAN for each job. The job network has no gateway, no address on the Proxmox server and no route to your home, office or management network.
 2. **Gate VM.** One card in the job network, one towards the internet. Packet forwarding stays off, so only the [scope gate](../tools/README.md) passes traffic. The Proxmox firewall limits it to the client's addresses as a second lock.
 3. **Worker VM.** A clone of a clean template, connected to the job network only. No shared folders, no clipboard, no keys.
 4. **Proxmox itself.** Reachable from the management network only, with a second factor, its own admin account and current updates.

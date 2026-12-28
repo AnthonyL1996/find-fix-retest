@@ -35,7 +35,8 @@ You already read code, know how logins and APIs are built, and can repair what y
 ## What is proven, and what is not
 
 - Tested in CI: the scope gate, the report builder, and all four practice findings before and after the repair.
-- Not tested: the container, Kubernetes and Proxmox setups, and a paid job. The method is built from the listed sources and has no client results yet.
+- CI builds the [homelab network](agents/homelab.md) with Linux namespaces and tries to break out of it.
+- Not tested: the container and Kubernetes setups, the Proxmox commands on a real server, and a paid job. The method is built from the listed sources and has no client results yet.
 - The legal pages are preparation for a talk with a lawyer. They are not legal advice.
 
 ## Licence

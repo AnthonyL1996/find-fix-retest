@@ -1,0 +1,18 @@
+[Unit]
+Description=Scope gate for one job
+Wants=network-online.target
+After=network-online.target nftables.service
+Requires=nftables.service
+
+[Service]
+DynamicUser=yes
+LogsDirectory=scope-gate
+ExecStart=/usr/bin/python3 /opt/job/scope_gate.py /opt/job/engagement.yaml --log /var/log/scope-gate/gate.jsonl --listen 10.66.0.1:8899
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
